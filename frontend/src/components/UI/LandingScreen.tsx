@@ -1,136 +1,308 @@
-import { useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useMemo, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { X, Plus } from 'lucide-react'
 import { useCityStore } from '@/stores/cityStore'
+import type { CityProfile } from '@/types/city.types'
+import { SandboxBuilder } from './SandboxBuilder'
 
 interface Props {
   onEnter: () => void
 }
 
 export function LandingScreen({ onEnter }: Props) {
+  const [sandboxOpen, setSandboxOpen] = useState(false)
+  const [showMoreCities, setShowMoreCities] = useState(false)
   const cities = useCityStore((state) => state.cities)
   const selectCity = useCityStore((state) => state.selectCity)
+  const mainCities = useMemo(
+    () => ['fremon', 'fremont', 'san_jose'].map((id) => cities.find((city) => city.id === id)).filter(Boolean) as CityProfile[],
+    [cities],
+  )
+  const moreCities = useMemo(
+    () => cities.filter((city) => !['fremon', 'fremont', 'san_jose'].includes(city.id)),
+    [cities],
+  )
 
-  useEffect(() => {
-    const fremon = cities.find((c) => c.id === 'fremon')
-    if (fremon) selectCity(fremon)
-  }, [cities, selectCity])
-
-  const handleEnter = () => {
-    const fremon = cities.find((c) => c.id === 'fremon')
-    if (fremon) selectCity(fremon)
+  const chooseCity = (city: CityProfile) => {
+    selectCity(city)
     onEnter()
   }
 
   return (
-    <div style={{ position: 'relative', height: '100vh', overflow: 'hidden', background: '#080C14' }}>
-      <AnimatedCityscape />
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(8,12,20,0.7) 0%, rgba(8,12,20,0.3) 50%, rgba(8,12,20,0.88) 100%)' }} />
-
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', gap: 28 }}>
-
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ textAlign: 'center', maxWidth: 640 }}>
-          <Logo large />
-          <p style={{ margin: '10px 0 4px', color: '#60A5FA', fontSize: 13, fontWeight: 700, letterSpacing: 2.2, textTransform: 'uppercase' }}>
-            AI Infrastructure Planning Simulator
-          </p>
-          <h1 style={{ margin: '0 0 14px', color: 'white', fontSize: 'clamp(26px, 4.5vw, 46px)', fontWeight: 800, lineHeight: 1.18 }}>
-            Test future infrastructure plans<br />
-            <span style={{ color: '#34D399' }}>before cities become overcrowded.</span>
-          </h1>
-          <p style={{ margin: '0 0 28px', color: '#94A3B8', fontSize: 16, lineHeight: 1.65 }}>
-            Visualize city growth, detect infrastructure gaps, and compare before & after outcomes — in minutes, not months.
-          </p>
-
-          <motion.button
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={handleEnter}
-            style={{ padding: '14px 40px', background: 'linear-gradient(135deg, #2563EB, #059669)', border: 'none', borderRadius: 12, color: 'white', fontSize: 17, fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 28px rgba(37,99,235,0.45)', letterSpacing: 0.3 }}
+    <div className="relative h-screen overflow-auto noise-overlay" style={{ background: 'var(--color-bg-app)' }}>
+      <div className="relative z-10 max-w-6xl mx-auto px-8 py-14">
+        {/* Hero row */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1 } } }}
+          className="flex items-start gap-12 mb-14"
+        >
+          {/* Hero panel */}
+          <motion.div
+            variants={{ hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } } }}
+            className="relative rounded-2xl p-8 shrink-0 w-72"
+            style={{ background: 'var(--color-bg-panel)', border: '1px solid var(--color-border-light)', boxShadow: 'var(--shadow-lg)' }}
           >
-            Launch Demo — Fremon City →
-          </motion.button>
-          <p style={{ marginTop: 10, color: '#475569', fontSize: 13 }}>
-            Demo city: Fremon · 420,000 residents · 35% projected growth
-          </p>
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.22 }} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {FEATURES.map((f) => (
-            <div key={f.label} style={{ padding: '9px 16px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 17 }}>{f.icon}</span>
-              <span style={{ color: '#CBD5E1', fontSize: 13, fontWeight: 600 }}>{f.label}</span>
+            <ScrewCorners />
+            <div style={{ position: 'absolute', top: 14, right: 28, display: 'flex', gap: 4 }}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} style={{ width: 3, height: 20, borderRadius: 99, background: 'var(--color-bg-hover)', boxShadow: 'inset 1px 1px 2px rgba(0,0,0,0.12)' }} />
+              ))}
             </div>
-          ))}
-        </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.38 }} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {STEPS.map((step, i) => (
-            <div key={step} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', background: 'rgba(37,99,235,0.14)', border: '1px solid rgba(37,99,235,0.28)', borderRadius: 999 }}>
-                <span style={{ width: 19, height: 19, borderRadius: '50%', background: '#2563EB', color: 'white', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
-                <span style={{ color: '#93C5FD', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>{step}</span>
-              </div>
-              {i < STEPS.length - 1 && <span style={{ color: '#334155', fontSize: 15 }}>→</span>}
+            <div className="mb-4"><CityIcon /></div>
+
+            <h1 className="font-display font-bold tracking-widest uppercase mb-1" style={{ fontSize: 28, color: 'var(--color-text-primary)', letterSpacing: '0.13em', lineHeight: 1.1, filter: 'drop-shadow(0 1px 0 #ffffff)' }}>
+              UrbanMind <span style={{ color: 'var(--color-accent-green, #34D399)' }}>Vision</span>
+            </h1>
+            <p className="font-mono text-[10px] tracking-widest uppercase mb-3" style={{ color: 'var(--color-text-muted)', letterSpacing: '0.25em' }}>
+              AI infrastructure planning simulator
+            </p>
+
+            <div className="mb-4">
+              <span className="font-mono text-[9px] tracking-widest uppercase" style={{ color: '#00b894' }}>DEMO READY</span>
             </div>
-          ))}
+
+            <p style={{ color: 'var(--color-text-secondary)', fontSize: 12, lineHeight: 1.7 }} className="mb-6">
+              Test future infrastructure plans before cities become overcrowded. Detect gaps, apply an AI plan, and present measurable before/after impact.
+            </p>
+
+            <TactileButton variant="secondary" onClick={() => setSandboxOpen(true)} icon={<Plus size={13} />}>
+              Build a New City
+            </TactileButton>
+
+            <div className="mt-4 flex items-center gap-1.5">
+              <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'var(--color-accent-cyan)' }} />
+              <span className="font-mono text-[9px]" style={{ color: 'var(--color-text-muted)', letterSpacing: '0.15em' }}>
+                {cities.length} CITY OPTIONS · FREMON DEMO READY
+              </span>
+            </div>
+          </motion.div>
+
+          {/* City grid */}
+          <motion.div
+            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } } }}
+            className="flex-1 grid gap-6"
+            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}
+          >
+            {mainCities.map((city) => (
+              <CityCard key={city.id} city={city} onSelect={chooseCity} />
+            ))}
+            {showMoreCities && moreCities.map((city) => (
+              <CityCard key={city.id} city={city} onSelect={chooseCity} compact />
+            ))}
+            {moreCities.length > 0 && (
+              <button
+                onClick={() => setShowMoreCities((v) => !v)}
+                className="rounded-xl border px-4 py-3 text-left text-sm font-semibold"
+                style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-secondary)', background: 'var(--color-bg-card)' }}
+              >
+                {showMoreCities ? 'Hide More Cities' : `More Cities (${moreCities.length})`}
+              </button>
+            )}
+          </motion.div>
         </motion.div>
       </div>
 
-      <style>{`
-        @keyframes skylineDrift { from { transform: translateX(0) } to { transform: translateX(-220px) } }
-        @keyframes windowGlow { 0%,100% { opacity: 0.25 } 50% { opacity: 0.9 } }
-      `}</style>
+      <AnimatePresence>
+        {sandboxOpen && (
+          <SandboxOverlay onClose={() => setSandboxOpen(false)} onGenerated={onEnter} />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
 
-const FEATURES = [
-  { icon: '🏙️', label: 'Gap Detection' },
-  { icon: '🤖', label: 'AI Planning Copilot' },
-  { icon: '📊', label: 'Before & After Metrics' },
-  { icon: '📋', label: 'Report Export' },
-  { icon: '🗺️', label: 'Live Map' },
-]
+function TactileButton({
+  children,
+  onClick,
+  variant,
+  icon,
+}: {
+  children: React.ReactNode
+  onClick: () => void
+  variant: 'primary' | 'secondary'
+  icon?: React.ReactNode
+}) {
+  const isPrimary = variant === 'primary'
+  return (
+    <motion.button
+      onClick={onClick}
+      whileHover={{ scale: 1.01 }}
+      whileTap={{ scale: 0.98, y: 2 }}
+      className="relative w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-display font-bold text-sm tracking-widest uppercase transition-all"
+      style={{
+        background: isPrimary ? 'var(--color-accent-cyan)' : 'var(--color-bg-panel)',
+        color: isPrimary ? '#ffffff' : 'var(--color-text-primary)',
+        border: isPrimary ? '1px solid rgba(255,255,255,0.2)' : '1px solid var(--color-border-subtle)',
+        boxShadow: isPrimary
+          ? '4px 4px 8px rgba(166,50,60,0.35), -2px -2px 6px rgba(255,100,110,0.3)'
+          : 'var(--shadow-sm)',
+        letterSpacing: '0.08em',
+      }}
+    >
+      {icon}
+      {children}
+    </motion.button>
+  )
+}
 
-const STEPS = ['Analyze Gaps', 'Apply AI Plan', 'Compare Results', 'Generate Report']
+function CityCard({ city, onSelect, compact = false }: { city: CityProfile; onSelect: (c: CityProfile) => void; compact?: boolean }) {
+  const typeLabel = city.id === 'fremon' ? 'Generated Future City' : 'Real City'
+  const populationLabel = city.population_current.toLocaleString()
+  return (
+    <motion.button
+      variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } } }}
+      onClick={() => onSelect(city)}
+      whileHover={{ y: -4, boxShadow: '12px 12px 24px #babecc, -12px -12px 24px #ffffff' }}
+      whileTap={{ scale: 0.98, y: 0 }}
+      className="group text-left rounded-xl overflow-hidden transition-all relative"
+      style={{
+        background: 'var(--color-bg-panel)',
+        border: '1px solid var(--color-border-subtle)',
+        boxShadow: 'var(--shadow-md)',
+      }}
+    >
+      {/* City thumbnail */}
+      <div
+        className={`relative flex items-end p-5 ${compact ? 'h-24' : 'h-32'}`}
+        style={{
+          background: cityColorLight(city.id),
+        }}
+      >
+        <div className="absolute top-2 right-3 flex gap-1">
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ width: 2, height: 14, borderRadius: 99, background: 'var(--color-border-subtle)', boxShadow: 'inset 1px 1px 1px rgba(0,0,0,0.1)' }} />
+          ))}
+        </div>
+        <h3
+          className="relative font-display font-bold text-lg leading-tight"
+          style={{ color: 'var(--color-text-primary)', filter: 'drop-shadow(0 1px 0 #ffffff)' }}
+        >
+          {city.name}
+        </h3>
+      </div>
+
+      {/* City info */}
+      <div className="p-5">
+        <p className="font-mono text-[11px] mb-2" style={{ color: 'var(--color-text-muted)' }}>
+          {typeLabel} · {populationLabel} residents
+        </p>
+        <p className="text-xs leading-relaxed line-clamp-2" style={{ color: 'var(--color-text-secondary)', fontSize: 12, lineHeight: 1.6 }}>
+          {city.key_planning_challenge}
+        </p>
+        <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[10px] font-bold font-mono tracking-widest uppercase" style={{ color: 'var(--color-accent-cyan)', borderColor: 'var(--color-border-subtle)' }}>
+          SIMULATE →
+        </div>
+      </div>
+    </motion.button>
+  )
+}
+
+function SandboxOverlay({ onClose, onGenerated }: { onClose: () => void; onGenerated: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 overflow-auto p-8"
+      style={{ background: 'var(--color-bg-app)' }}
+    >
+      <button
+        onClick={onClose}
+        className="fixed top-5 right-5 flex items-center justify-center w-9 h-9 rounded-lg transition-all"
+        style={{
+          border: '1px solid var(--color-border-subtle)',
+          color: 'var(--color-text-secondary)',
+          background: 'var(--color-bg-panel)',
+          boxShadow: 'var(--shadow-sm)',
+        }}
+        aria-label="Close sandbox builder"
+      >
+        <X size={16} />
+      </button>
+      <SandboxBuilder onGenerated={() => { onClose(); onGenerated() }} />
+    </motion.div>
+  )
+}
 
 export function Logo({ large = false }: { large?: boolean }) {
   return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: large ? 14 : 10, marginBottom: large ? 6 : 0 }}>
-      <svg width={large ? 52 : 26} height={large ? 40 : 20} viewBox="0 0 64 48" aria-hidden="true">
-        <defs>
-          <linearGradient id="logo-grad-v" x1="0" x2="1">
-            <stop offset="0%" stopColor="#2563EB" />
-            <stop offset="100%" stopColor="#059669" />
-          </linearGradient>
-        </defs>
-        <path d="M5 43V25h8V11h10v32h6V18h9v25h5V6h12v37h4v4H2v-4h3z" fill="url(#logo-grad-v)" />
-      </svg>
-      <div style={{ textAlign: 'left' }}>
-        <strong style={{ display: 'block', color: 'white', fontSize: large ? 36 : 15, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1 }}>
-          UrbanMind <span style={{ color: '#34D399' }}>Vision</span>
-        </strong>
-        {large && <span style={{ display: 'block', color: '#64748B', fontSize: 13, fontWeight: 500, marginTop: 3 }}>for growing cities</span>}
-      </div>
+    <div className="inline-flex items-center gap-3">
+      <span
+        className="font-display font-bold tracking-widest uppercase"
+        style={{
+          fontSize: large ? 32 : 15,
+          color: 'var(--color-accent-cyan)',
+          letterSpacing: '0.12em',
+          filter: 'drop-shadow(0 1px 0 #ffffff)',
+        }}
+      >
+        UrbanMind <span style={{ color: '#34D399' }}>Vision</span>
+      </span>
     </div>
   )
 }
 
-function AnimatedCityscape() {
-  const buildings = Array.from({ length: 52 }, (_, i) => ({ x: i * 32, h: 70 + ((i * 41) % 200), w: 20 + ((i * 11) % 26) }))
+function CityIcon() {
   return (
-    <svg style={{ position: 'absolute', inset: 'auto 0 0 0', width: '165%', height: '55%', opacity: 0.32, animation: 'skylineDrift 65s linear infinite' }} viewBox="0 0 1664 500" preserveAspectRatio="none">
-      {buildings.map((b, i) => (
-        <g key={i}>
-          <rect x={b.x} y={500 - b.h} width={b.w} height={b.h} fill={i % 4 === 0 ? '#0F172A' : '#1E293B'} />
-          {Array.from({ length: Math.floor(b.h / 22) }, (_, j) => (
-            <rect key={j} x={b.x + 5} y={500 - b.h + 8 + j * 20} width="4" height="7"
-              fill={j % 2 === 0 ? '#2563EB' : '#059669'}
-              style={{ animation: `windowGlow ${2.5 + (i % 3)}s ease-in-out infinite`, animationDelay: `${(i * 0.4 + j * 0.2) % 4}s` }}
-            />
-          ))}
-        </g>
-      ))}
+    <svg width={52} height={42} viewBox="0 0 56 44" aria-hidden="true">
+      {/* Building silhouette — subtle drop shadow for depth */}
+      <path
+        d="M4 40V22h7V10h9v30h5V16h8v24h5V4h11v36h4v4H1v-4h3z"
+        fill="var(--color-accent-cyan)"
+        style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.15)) drop-shadow(0 -1px 0 rgba(255,255,255,0.4))' }}
+      />
     </svg>
   )
+}
+
+function ScrewCorners() {
+  const positions: React.CSSProperties[] = [
+    { top: 10, left: 10 },
+    { top: 10, right: 10 },
+    { bottom: 10, left: 10 },
+    { bottom: 10, right: 10 },
+  ]
+  return (
+    <>
+      {positions.map((pos, i) => (
+        <div
+          key={i}
+          style={{
+            position: 'absolute',
+            width: 10,
+            height: 10,
+            borderRadius: '50%',
+            background: 'var(--color-border-subtle)',
+            boxShadow: 'inset 1px 1px 2px rgba(255,255,255,0.8), inset -1px -1px 2px rgba(0,0,0,0.12)',
+            ...pos,
+          }}
+        />
+      ))}
+    </>
+  )
+}
+
+function cityColorLight(id: string): string {
+  const map: Record<string, string> = {
+    new_york:    '#c8d8e8',
+    los_angeles: '#e8d8c8',
+    tokyo:       '#c8d8e8',
+    lagos:       '#c8e8d0',
+    london:      '#d0d8e0',
+    sao_paulo:   '#d8c8e8',
+    singapore:   '#c8e8d8',
+    dubai:       '#e8dcc8',
+    mumbai:      '#e8d8c0',
+    fremont:     '#d8e8d0',
+    fremon:      '#e8e0d8',
+    san_jose:    '#d8d0e8',
+    sacramento:  '#e8e8d0',
+    stockton:    '#d0e8e0',
+    austin:      '#e8d8d8',
+    phoenix:     '#e8e0c8',
+  }
+  return map[id] ?? '#cdd5e0'
 }
