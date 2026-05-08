@@ -1,166 +1,136 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Building2, X } from 'lucide-react'
+import { useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { useCityStore } from '@/stores/cityStore'
-import type { CityProfile } from '@/types/city.types'
-import { SandboxBuilder } from './SandboxBuilder'
 
 interface Props {
   onEnter: () => void
 }
 
 export function LandingScreen({ onEnter }: Props) {
-  const [galleryOpen, setGalleryOpen] = useState(false)
-  const [sandboxOpen, setSandboxOpen] = useState(false)
+  const cities = useCityStore((state) => state.cities)
+  const selectCity = useCityStore((state) => state.selectCity)
+
+  useEffect(() => {
+    const fremon = cities.find((c) => c.id === 'fremon')
+    if (fremon) selectCity(fremon)
+  }, [cities, selectCity])
+
+  const handleEnter = () => {
+    const fremon = cities.find((c) => c.id === 'fremon')
+    if (fremon) selectCity(fremon)
+    onEnter()
+  }
 
   return (
-    <div style={{ position: 'relative', height: '100vh', overflow: 'hidden', background: '#0D1117' }}>
+    <div style={{ position: 'relative', height: '100vh', overflow: 'hidden', background: '#080C14' }}>
       <AnimatedCityscape />
-      <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: 24 }}>
-        <motion.div
-          className="glass-panel"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          style={{ width: 'min(520px, 100%)', borderRadius: 16, padding: 36, textAlign: 'center' }}
-        >
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(8,12,20,0.7) 0%, rgba(8,12,20,0.3) 50%, rgba(8,12,20,0.88) 100%)' }} />
+
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', gap: 28 }}>
+
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ textAlign: 'center', maxWidth: 640 }}>
           <Logo large />
-          <p style={{ margin: '16px 0 28px', color: 'var(--color-text-secondary)', fontSize: 20, fontStyle: 'italic' }}>
-            Plan the cities of tomorrow, today.
+          <p style={{ margin: '10px 0 4px', color: '#60A5FA', fontSize: 13, fontWeight: 700, letterSpacing: 2.2, textTransform: 'uppercase' }}>
+            AI Infrastructure Planning Simulator
           </p>
-          <button className="primary-cta" onClick={() => setGalleryOpen(true)}>Explore a Real City</button>
-          <button className="secondary-cta" onClick={() => setSandboxOpen(true)}>Build a New City</button>
+          <h1 style={{ margin: '0 0 14px', color: 'white', fontSize: 'clamp(26px, 4.5vw, 46px)', fontWeight: 800, lineHeight: 1.18 }}>
+            Test future infrastructure plans<br />
+            <span style={{ color: '#34D399' }}>before cities become overcrowded.</span>
+          </h1>
+          <p style={{ margin: '0 0 28px', color: '#94A3B8', fontSize: 16, lineHeight: 1.65 }}>
+            Visualize city growth, detect infrastructure gaps, and compare before & after outcomes — in minutes, not months.
+          </p>
+
+          <motion.button
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={handleEnter}
+            style={{ padding: '14px 40px', background: 'linear-gradient(135deg, #2563EB, #059669)', border: 'none', borderRadius: 12, color: 'white', fontSize: 17, fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 28px rgba(37,99,235,0.45)', letterSpacing: 0.3 }}
+          >
+            Launch Demo — Fremon City →
+          </motion.button>
+          <p style={{ marginTop: 10, color: '#475569', fontSize: 13 }}>
+            Demo city: Fremon · 420,000 residents · 35% projected growth
+          </p>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.22 }} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+          {FEATURES.map((f) => (
+            <div key={f.label} style={{ padding: '9px 16px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 17 }}>{f.icon}</span>
+              <span style={{ color: '#CBD5E1', fontSize: 13, fontWeight: 600 }}>{f.label}</span>
+            </div>
+          ))}
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.38 }} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+          {STEPS.map((step, i) => (
+            <div key={step} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', background: 'rgba(37,99,235,0.14)', border: '1px solid rgba(37,99,235,0.28)', borderRadius: 999 }}>
+                <span style={{ width: 19, height: 19, borderRadius: '50%', background: '#2563EB', color: 'white', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
+                <span style={{ color: '#93C5FD', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>{step}</span>
+              </div>
+              {i < STEPS.length - 1 && <span style={{ color: '#334155', fontSize: 15 }}>→</span>}
+            </div>
+          ))}
         </motion.div>
       </div>
-      <AnimatePresence>
-        {galleryOpen && <CityGallery onClose={() => setGalleryOpen(false)} onEnter={onEnter} />}
-        {sandboxOpen && <SandboxOverlay onClose={() => setSandboxOpen(false)} onGenerated={onEnter} />}
-      </AnimatePresence>
+
       <style>{`
-        .primary-cta, .secondary-cta {
-          width: 100%;
-          height: 46px;
-          border-radius: var(--radius-md);
-          margin-top: 12px;
-          font-weight: 700;
-          font-size: 16px;
-          transition: var(--transition-fast);
-        }
-        .primary-cta {
-          border: 1px solid var(--color-brand-primary);
-          background: var(--color-brand-primary);
-          color: white;
-        }
-        .secondary-cta {
-          border: 1px solid var(--color-brand-accent);
-          background: transparent;
-          color: var(--color-brand-accent);
-        }
-        .city-gallery-card:hover {
-          transform: translateY(-4px);
-          border-color: var(--color-border-active);
-          box-shadow: var(--shadow-lg);
-        }
+        @keyframes skylineDrift { from { transform: translateX(0) } to { transform: translateX(-220px) } }
+        @keyframes windowGlow { 0%,100% { opacity: 0.25 } 50% { opacity: 0.9 } }
       `}</style>
     </div>
   )
 }
 
-function SandboxOverlay({ onClose, onGenerated }: { onClose: () => void; onGenerated: () => void }) {
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', inset: 0, zIndex: 110, overflow: 'auto', padding: 32, background: 'rgba(13,17,23,0.9)', backdropFilter: 'blur(8px)' }}>
-      <button className="icon-btn" onClick={onClose} style={{ position: 'fixed', top: 20, right: 20 }} aria-label="Close sandbox builder"><X size={18} /></button>
-      <SandboxBuilder onGenerated={() => { onClose(); onGenerated() }} />
-    </motion.div>
-  )
-}
+const FEATURES = [
+  { icon: '🏙️', label: 'Gap Detection' },
+  { icon: '🤖', label: 'AI Planning Copilot' },
+  { icon: '📊', label: 'Before & After Metrics' },
+  { icon: '📋', label: 'Report Export' },
+  { icon: '🗺️', label: 'Live Map' },
+]
+
+const STEPS = ['Analyze Gaps', 'Apply AI Plan', 'Compare Results', 'Generate Report']
 
 export function Logo({ large = false }: { large?: boolean }) {
   return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
-      <svg width={large ? 64 : 28} height={large ? 48 : 24} viewBox="0 0 64 48" aria-hidden="true">
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: large ? 14 : 10, marginBottom: large ? 6 : 0 }}>
+      <svg width={large ? 52 : 26} height={large ? 40 : 20} viewBox="0 0 64 48" aria-hidden="true">
         <defs>
-          <linearGradient id="urbanmind-logo" x1="0" x2="1">
-            <stop offset="0%" stopColor="#2E86C1" />
-            <stop offset="100%" stopColor="#17A589" />
+          <linearGradient id="logo-grad-v" x1="0" x2="1">
+            <stop offset="0%" stopColor="#2563EB" />
+            <stop offset="100%" stopColor="#059669" />
           </linearGradient>
         </defs>
-        <path d="M5 43V25h8V11h10v32h6V18h9v25h5V6h12v37h4v4H2v-4h3z" fill="url(#urbanmind-logo)" />
+        <path d="M5 43V25h8V11h10v32h6V18h9v25h5V6h12v37h4v4H2v-4h3z" fill="url(#logo-grad-v)" />
       </svg>
-      <strong style={{ color: 'white', fontSize: large ? 48 : 16, fontWeight: 800, letterSpacing: 0 }}>
-        UrbanMind AI
-      </strong>
+      <div style={{ textAlign: 'left' }}>
+        <strong style={{ display: 'block', color: 'white', fontSize: large ? 36 : 15, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1 }}>
+          UrbanMind <span style={{ color: '#34D399' }}>Vision</span>
+        </strong>
+        {large && <span style={{ display: 'block', color: '#64748B', fontSize: 13, fontWeight: 500, marginTop: 3 }}>for growing cities</span>}
+      </div>
     </div>
   )
 }
 
-function CityGallery({ onClose, onEnter }: { onClose: () => void; onEnter: () => void }) {
-  const cities = useCityStore((state) => state.cities)
-  const selectCity = useCityStore((state) => state.selectCity)
-
-  const chooseCity = (city: CityProfile) => {
-    selectCity(city)
-    onClose()
-    onEnter()
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      style={{ position: 'fixed', inset: 0, zIndex: 100, overflow: 'auto', padding: 32, background: 'rgba(13,17,23,0.86)', backdropFilter: 'blur(8px)' }}
-    >
-      <button className="icon-btn" onClick={onClose} style={{ position: 'fixed', top: 20, right: 20 }} aria-label="Close city gallery"><X size={18} /></button>
-      <div style={{ width: 'min(960px, 100%)', margin: '48px auto', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 18 }}>
-        <button className="city-gallery-card" onClick={() => { onClose(); }} style={{ width: '100%', textAlign: 'left', border: '1px dashed var(--color-brand-accent)', borderRadius: 8, overflow: 'hidden', background: 'var(--color-bg-panel)', transition: 'var(--transition-med)', color: 'white', padding: 18, minHeight: 260 }}>
-          <Building2 size={28} />
-          <h3>New Sandbox City</h3>
-          <p style={{ color: 'var(--color-text-secondary)', fontSize: 13 }}>Use the Build a New City option on the landing screen to generate procedural terrain.</p>
-        </button>
-        {cities.map((city) => (
-          <button
-            key={city.id}
-            className="city-gallery-card"
-            onClick={() => chooseCity(city)}
-            style={{ width: '100%', textAlign: 'left', border: '1px solid var(--color-border-subtle)', borderRadius: 8, overflow: 'hidden', background: 'var(--color-bg-panel)', transition: 'var(--transition-med)', color: 'white', padding: 0 }}
-          >
-            <img src={thumbnailUrl(city)} alt="" style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block', background: 'var(--color-bg-card)' }} />
-            <div style={{ padding: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{city.name}</h3>
-              <p style={{ margin: '4px 0 8px', fontSize: 13, color: 'var(--color-text-secondary)' }}>{city.country} · {formatPopulation(city.population_current)}</p>
-              <p style={{ minHeight: 36, margin: 0, fontSize: 12, lineHeight: 1.45, color: 'var(--color-text-muted)' }}>{city.key_planning_challenge}</p>
-              <div style={{ marginTop: 12, color: 'var(--color-text-accent)', fontSize: 12, fontWeight: 700 }}>Plan This City</div>
-            </div>
-          </button>
-        ))}
-      </div>
-    </motion.div>
-  )
-}
-
 function AnimatedCityscape() {
-  const buildings = Array.from({ length: 44 }, (_, i) => ({ x: i * 34, h: 80 + ((i * 37) % 180), w: 22 + ((i * 13) % 28) }))
+  const buildings = Array.from({ length: 52 }, (_, i) => ({ x: i * 32, h: 70 + ((i * 41) % 200), w: 20 + ((i * 11) % 26) }))
   return (
-    <svg style={{ position: 'absolute', inset: 'auto 0 0 0', width: '140%', height: '62%', opacity: 0.55, animation: 'skylineDrift 40s linear infinite' }} viewBox="0 0 1500 500" preserveAspectRatio="none">
-      <rect width="1500" height="500" fill="transparent" />
+    <svg style={{ position: 'absolute', inset: 'auto 0 0 0', width: '165%', height: '55%', opacity: 0.32, animation: 'skylineDrift 65s linear infinite' }} viewBox="0 0 1664 500" preserveAspectRatio="none">
       {buildings.map((b, i) => (
         <g key={i}>
-          <rect x={b.x} y={500 - b.h} width={b.w} height={b.h} fill={i % 3 === 0 ? '#111827' : '#1F2937'} />
-          {Array.from({ length: Math.floor(b.h / 24) }, (_, j) => (
-            <rect key={j} x={b.x + 6} y={500 - b.h + 10 + j * 22} width="5" height="8" fill="#2E86C1" style={{ animation: `windowGlow ${2 + (i % 4)}s ease-in-out infinite` }} />
+          <rect x={b.x} y={500 - b.h} width={b.w} height={b.h} fill={i % 4 === 0 ? '#0F172A' : '#1E293B'} />
+          {Array.from({ length: Math.floor(b.h / 22) }, (_, j) => (
+            <rect key={j} x={b.x + 5} y={500 - b.h + 8 + j * 20} width="4" height="7"
+              fill={j % 2 === 0 ? '#2563EB' : '#059669'}
+              style={{ animation: `windowGlow ${2.5 + (i % 3)}s ease-in-out infinite`, animationDelay: `${(i * 0.4 + j * 0.2) % 4}s` }}
+            />
           ))}
         </g>
       ))}
     </svg>
   )
-}
-
-function thumbnailUrl(city: CityProfile): string {
-  const token = import.meta.env.VITE_MAPBOX_TOKEN
-  if (!token) return ''
-  return `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/${city.center_lng},${city.center_lat},${city.default_zoom}/280x160@2x?access_token=${token}`
-}
-
-function formatPopulation(value: number) {
-  return `${(value / 1_000_000).toFixed(value > 10_000_000 ? 1 : 2)}M residents`
 }

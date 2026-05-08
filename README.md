@@ -1,85 +1,138 @@
-# UrbanMind AI
+# UrbanMind Vision
 
-> AI-powered smart city expansion planner for the AI Autonomous Smart City Hackathon 2026.
+> AI infrastructure planning simulator for growing cities.
 
-[Demo Video Link] | [Live Demo] | [Documentation]
+**Hackathon:** Build Your Vision  
+**Team:** LeSingh1
 
-## What It Does
+---
 
-UrbanMind AI helps planners explore how real cities can expand over the next 50 years. It combines live city maps, zoning constraints, infrastructure placement, growth metrics, and AI-generated planning explanations into one interactive simulation.
+## What Is UrbanMind Vision?
 
-The app lets a user select one of nine global cities, choose a planning scenario, and watch an autonomous agent place housing, roads, services, utilities, parks, and resilience infrastructure year by year. The map, metrics, charts, timeline, and AI decision history update as the simulation runs.
+UrbanMind Vision is an AI-powered infrastructure planning simulator that helps cities, developers, and communities **visualize future growth, detect infrastructure gaps, and compare before and after city outcomes** — in minutes, not months.
 
-The impact is a faster way to compare urban futures. Planners can test growth-first, equity-first, climate-resilient, historic, and balanced strategies, then export a professional report that explains tradeoffs in population, mobility, emissions, green space, infrastructure load, and public-service coverage.
+Cities are growing faster than their infrastructure can keep up. Traditional planning studies take 18–36 months and cost millions before a single shovel breaks ground. UrbanMind Vision lets planners test scenarios on a live map with AI-recommended interventions, real before/after metrics, and a full planning report — all in one demo session.
 
-## Quick Start
+---
 
-```bash
-git clone https://github.com/yourusername/urbanmind-ai
-cd urbanmind-ai
-cp .env.example .env
-# Add ANTHROPIC_API_KEY and MAPBOX_TOKEN to .env
-docker-compose up
-# Open http://localhost
-```
+## Core Demo Flow
+
+The demo uses **Fremon** — a fictional mid-size US city of 420,000 residents projected to grow 35% over 10 years with 5 critical infrastructure gaps.
+
+| Step | Action | Result |
+|------|--------|--------|
+| 1 | **Analyze Infrastructure Gaps** | AI detects 5 gaps: clinic, transit, park, school, housing |
+| 2 | **Apply AI Plan** | Copilot recommends South Emergency Gap Clinic as top priority; map updates with coverage rings |
+| 3 | **Compare Results** | City Health improves from 61 → 82; before/after metrics appear |
+| 4 | **Generate Planning Report** | Full 9-section report: executive summary, growth forecast, gaps, AI plan, metrics, cost, residents served, assumptions, next steps |
+
+---
+
+## Key Features
+
+- **Live Map** — MapLibre GL map with infrastructure landmark overlays for Fremon
+- **AI Copilot** — Claude-powered explanations for each infrastructure decision
+- **Startup Dashboard** — City Health, Residents Served, Service Gaps Fixed, Estimated Plan Cost, 15-Minute City Score
+- **Vision Summary Panel** — One-sentence plain-English summary of the AI plan outcome
+- **Before & After Metrics** — Side-by-side comparison across 6 key city health indicators
+- **Planning Report Modal** — 9-section product-quality deliverable, exportable
+
+---
 
 ## Tech Stack
 
-React, TypeScript, Vite, Mapbox GL, D3, Zustand, Framer Motion, Python, FastAPI, PostgreSQL/PostGIS, Redis, RQ, MinIO, Docker Compose, OSMnx, GeoPandas, PyTorch, Stable Baselines3, Anthropic Claude.
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18, TypeScript, Vite |
+| UI | Tailwind CSS, Framer Motion, Lucide Icons |
+| Map | MapLibre GL (OpenFreeMap tiles) |
+| State | Zustand |
+| AI | Claude (Anthropic SDK) |
+| Charts | D3.js |
+| Backend (optional) | FastAPI, Python 3.11 |
 
-## AI Architecture
+---
 
-UrbanMind AI is structured around a reinforcement-learning simulation loop. The agent observes a geospatial grid, existing roads, terrain suitability, city metrics, and scenario weights, then chooses the next zone or infrastructure placement. Phase 2 provides the AI-engine foundation for PPO-style optimization, constraint validation, road generation, demand forecasting, and population modeling.
+## Setup Instructions
 
-The backend streams each simulation frame through Redis and WebSockets. The frontend renders those frames as Mapbox layers and D3 analytics. Claude powers the narrative layer: hover explanations, annual summaries, decision history, report summaries, and recommendations.
+### Quick Start (Frontend Only)
 
-## Features
+```bash
+cd frontend
+npm install
+cp .env.example .env          # add VITE_MAPBOX_TOKEN or VITE_MAP_STYLE_URL
+npm run dev
+```
 
-- Real-city planning for New York, Los Angeles, Tokyo, Lagos, London, Sao Paulo, Singapore, Dubai, and Mumbai
-- Year-by-year WebSocket simulation playback
-- Mapbox zones, roads, heatmaps, and 3D building extrusions
-- Scenario selector for balanced, max growth, climate resilient, equity focused, and historic plans
-- Six live D3 dashboard charts
-- AI decision tooltips and explanation drawer
-- Split-screen scenario comparison
-- Procedural sandbox city generator
-- ReportLab PDF export
-- Keyboard navigation, ARIA labels, and color-blind-friendly secondary cues
+The app runs at `http://localhost:5173`. Fremon is auto-selected as the demo city. No backend required for the demo flow.
 
-## Screenshots
+### With Backend
 
-- Landing and city gallery
-- Tokyo simulation map
-- Analytics dashboard
-- AI explanation tooltip
-- Split-screen comparison
-- Sandbox terrain generator
-- PDF report export
+```bash
+# Terminal 1 — backend
+cd backend
+pip install -r requirements.txt
+cp ../.env.example ../.env
+uvicorn main:app --reload --port 8000
 
-## Hackathon Category
+# Terminal 2 — frontend
+cd frontend
+npm install
+npm run dev
+```
 
-Smart Traffic and Mobility, Smart Energy Management, Urban Healthcare, and Public Safety Infrastructure.
+### Docker (Full Stack)
 
-## Team
+```bash
+cp .env.example .env
+docker-compose up --build
+```
 
-See `members.csv` for team roster details.
+---
 
-## License
+## Environment Variables
 
-MIT
+| Variable | Description |
+|----------|-------------|
+| `VITE_MAPBOX_TOKEN` | Mapbox token for satellite imagery thumbnails (optional) |
+| `VITE_MAP_STYLE_URL` | Custom MapLibre style URL (defaults to OpenFreeMap liberty) |
+| `VITE_API_URL` | Backend API base URL (defaults to `/api`, falls back to offline mode) |
 
-## Demo Video Script
+---
 
-0:00-0:30: Show Tokyo at Year 2074 and introduce the 50-year planning question.
+## Demo City: Fremon
 
-0:30-1:20: Open the gallery, select Lagos, and choose the Equity Focused scenario.
+| Property | Value |
+|----------|-------|
+| Population | 420,000 |
+| Projected growth | +35% over 10 years |
+| City Health (before) | 61/100 |
+| City Health (after AI plan) | 82/100 |
+| Residents newly served | 74,000 |
+| Estimated plan cost | $137M |
+| Service gaps fixed | 5 |
 
-1:20-2:30: Run playback at 10x. Pause at Year 20 and hover a hospital placement to show the AI explanation.
+**Fremon's 5 Infrastructure Gaps:**
+1. 🏥 South Emergency Gap Clinic — Critical · $28M
+2. 🚌 East Transit Bus Extension — High · $19M
+3. 🌳 West Community Park — High · $11M
+4. 🏫 North District School — Medium · $34M
+5. 🏘️ Mid-City Affordable Housing — Medium · $45M
 
-2:30-3:15: Demonstrate a manual override and show how metrics respond.
+---
 
-3:15-4:00: Open the dashboard and explain the population timeline, radar chart, and infrastructure scatter.
+## Who Uses UrbanMind Vision?
 
-4:00-4:30: Compare Equity Focused against Max Growth in split-screen mode.
+- City planning teams
+- Real estate developers
+- School districts
+- Transit agencies
+- Community organizations
 
-4:30-5:00: Generate a coastal sandbox city, start the simulation, and export the PDF report.
+---
+
+## Submission Summary
+
+UrbanMind Vision demonstrates how AI can compress the infrastructure planning cycle from years to minutes. The demo shows a complete end-to-end planning session: gap detection → AI recommendation → map visualization → metric comparison → planning report export. The Vision Summary panel gives judges a single-sentence plain-English outcome of the AI's work.
+
+**Build Your Vision Hackathon 2025**

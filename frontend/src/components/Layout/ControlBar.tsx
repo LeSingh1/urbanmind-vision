@@ -48,7 +48,10 @@ export function ControlBar({ connectionState }: { connectionState: string }) {
       <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', gap: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 260 }}>
           <Logo />
-          <span style={{ color: 'var(--color-text-secondary)', fontSize: 14 }}>to {selectedCity?.name}</span>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ color: '#34D399', fontSize: 11, fontWeight: 700, letterSpacing: 1.2, textTransform: 'uppercase' }}>Planning Simulator</span>
+            <span style={{ color: 'var(--color-text-secondary)', fontSize: 13 }}>{selectedCity?.name ?? 'Fremon'}</span>
+          </div>
         </div>
         <div style={{ display: 'grid', placeItems: 'center', minWidth: 170 }}>
           <span style={{ color: 'var(--color-text-muted)', fontSize: 10, fontWeight: 700, letterSpacing: 1.4 }}>YEAR</span>

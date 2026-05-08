@@ -1,6 +1,23 @@
 import type { CityProfile, Landmark } from '@/types/city.types'
 
 export const STATIC_CITIES: CityProfile[] = [
+  city('fremon', 'Fremon', 'United States', 37.548, -121.988, 13, 'Mediterranean', 420000, 62000, 3.5,
+    'Rapid population growth strains clinics, schools, transit, green space, and housing. AI targets 5 critical service gaps.',
+    'Highway barriers, underserved south district, housing pressure, school overcrowding',
+    [-122.15, 37.45, -121.82, 37.65],
+    [
+      { name: 'Fremon City Hall', lat: 37.5483, lng: -121.9886, zone_type_id: 'COM_OFFICE_PLAZA', category: 'Government', data_source: 'estimated', w_deg: 0.006, h_deg: 0.004 },
+      { name: 'Fremon General Hospital', lat: 37.5601, lng: -121.9743, zone_type_id: 'HEALTH_HOSPITAL', category: 'Healthcare', data_source: 'estimated', w_deg: 0.007, h_deg: 0.005 },
+      { name: 'Fremon Central High School', lat: 37.5520, lng: -122.0050, zone_type_id: 'EDU_HIGH', category: 'Education', data_source: 'estimated', w_deg: 0.008, h_deg: 0.006 },
+      { name: 'Central Transit Hub', lat: 37.5477, lng: -122.0120, zone_type_id: 'BUS_STATION', category: 'Transit', data_source: 'estimated', w_deg: 0.005, h_deg: 0.004 },
+      { name: 'Fremon Central Park', lat: 37.5550, lng: -121.9920, zone_type_id: 'PARK_SMALL', category: 'Parks & Green', data_source: 'estimated', w_deg: 0.012, h_deg: 0.010 },
+      { name: 'South Fremon Residential Zone', lat: 37.5290, lng: -121.9850, zone_type_id: 'RES_LOW_DETACHED', category: 'Residential', data_source: 'estimated', w_deg: 0.030, h_deg: 0.018 },
+      { name: 'Fremon Tech Office Park', lat: 37.5610, lng: -121.9680, zone_type_id: 'COM_OFFICE_PLAZA', category: 'Commercial', data_source: 'estimated', w_deg: 0.012, h_deg: 0.008 },
+      { name: 'South Emergency Gap — Clinic Needed', lat: 37.5200, lng: -121.9780, zone_type_id: 'HEALTH_HOSPITAL', category: 'Healthcare', data_source: 'estimated', w_deg: 0.005, h_deg: 0.004 },
+      { name: 'East Transit Gap — Bus Extension Needed', lat: 37.5480, lng: -121.9580, zone_type_id: 'BUS_STATION', category: 'Transit', data_source: 'estimated', w_deg: 0.004, h_deg: 0.003 },
+      { name: 'West Community Park — Green Space Gap', lat: 37.5530, lng: -122.0250, zone_type_id: 'PARK_SMALL', category: 'Parks & Green', data_source: 'estimated', w_deg: 0.010, h_deg: 0.008 },
+    ]
+  ),
   city('new_york', 'New York City', 'United States', 40.75, -73.99, 13, 'Humid subtropical', 8300000, 85000, 0.4,
     'Island geography limits outward sprawl. AI focuses on vertical densification, infill, and waterfront flood adaptation.',
     'Water boundaries, coastal flood risk, historic preservation districts',
