@@ -1,85 +1,145 @@
-# UrbanMind AI
+# UrbanMind Vision
 
-> AI-powered smart city expansion planner for the AI Autonomous Smart City Hackathon 2026.
+AI infrastructure planning simulator for growing cities. Pick a real city, choose a planning scenario, and watch a reinforcement-learning agent expand it over the next 50 years — placing housing, roads, services, utilities, parks, and resilience infrastructure year by year while a Claude-powered narrative layer explains every decision.
 
-[Demo Video Link] | [Live Demo] | [Documentation]
+Built for the **AI Autonomous Smart City Hackathon 2026**. Canonical base for the [UrbanMind series](https://github.com/LeSingh1?tab=repositories&q=urbanmind).
 
-## What It Does
+![Stack](https://img.shields.io/badge/stack-React%20%7C%20FastAPI%20%7C%20Claude-blue) ![Map](https://img.shields.io/badge/maps-Mapbox%20GL-green) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-UrbanMind AI helps planners explore how real cities can expand over the next 50 years. It combines live city maps, zoning constraints, infrastructure placement, growth metrics, and AI-generated planning explanations into one interactive simulation.
+---
 
-The app lets a user select one of nine global cities, choose a planning scenario, and watch an autonomous agent place housing, roads, services, utilities, parks, and resilience infrastructure year by year. The map, metrics, charts, timeline, and AI decision history update as the simulation runs.
+## Why this exists
 
-The impact is a faster way to compare urban futures. Planners can test growth-first, equity-first, climate-resilient, historic, and balanced strategies, then export a professional report that explains tradeoffs in population, mobility, emissions, green space, infrastructure load, and public-service coverage.
+City planners need a faster way to compare urban futures. UrbanMind makes 50-year expansion plans *explorable*: change the scenario (growth-first, equity-first, climate-resilient, historic, balanced) and the simulation reruns end-to-end — map, metrics, charts, timeline, AI decision history, exported PDF — in one tight loop.
 
-## Quick Start
+The deliverable is a tool a planner can put in front of a city council in five minutes.
 
-```bash
-git clone https://github.com/yourusername/urbanmind-ai
-cd urbanmind-ai
-cp .env.example .env
-# Add ANTHROPIC_API_KEY and MAPBOX_TOKEN to .env
-docker-compose up
-# Open http://localhost
+## What's inside
+
+- **Nine real cities** — New York, Los Angeles, Tokyo, Lagos, London, São Paulo, Singapore, Dubai, Mumbai. All with real basemaps, zoning constraints, and terrain.
+- **Year-by-year WebSocket playback** — Simulation frames stream from a Redis-backed RQ worker; the frontend renders each frame as Mapbox layers + live D3 analytics.
+- **Five planning scenarios** — Balanced, Max Growth, Climate Resilient, Equity Focused, Historic. Each weights the RL agent's reward function differently.
+- **Six live dashboard charts** — Population timeline, mobility radar, emissions trajectory, green-space curve, infrastructure scatter, service-coverage heat.
+- **AI decision tooltips** — Hover any placement; Claude explains the tradeoff in plain language and surfaces the rejected alternatives.
+- **Split-screen scenario comparison** — Two simulations, same starting state, diverging futures.
+- **Procedural sandbox** — Generate a brand-new coastal / mountain / inland city from terrain seeds and run the same agent on it.
+- **PDF report export** — ReportLab pipeline produces a planner-grade summary with the full timeline, every metric chart, and the AI's reasoning log.
+- **Accessibility baked in** — Keyboard navigation, ARIA labels, color-blind-friendly secondary cues.
+
+## Architecture
+
+```
+┌──────────────────────┐         ┌─────────────────────┐
+│  React + TypeScript  │ ◀──WS──▶│   FastAPI backend   │
+│  Vite · Zustand      │  HTTP   │   /cities /sim /ai  │
+│  Mapbox · D3 · R3F   │ ◀──────▶│   /export /health   │
+└──────────────────────┘         └──────────┬──────────┘
+        ▲                                   │
+        │ frames                            ▼
+        │                          ┌──────────────────┐
+        │                          │   Redis + RQ     │
+        │                          │   workers        │
+        │                          └──────────┬───────┘
+        │                                     │
+        │                                     ▼
+        │                          ┌──────────────────┐
+        └────── narrative ─────────│   ai_engine/     │
+                                   │  • PPO (SB3)     │
+                                   │  • Constraint    │
+                                   │    validator     │
+                                   │  • Road gen      │
+                                   │  • Demand model  │
+                                   │  • Claude API    │
+                                   └──────────────────┘
 ```
 
-## Tech Stack
+The simulation state machine drives the UI: `idle → analyzing → plan_ready → applying → complete`. `frontend/src/data/fremonDemo.ts` is the source of truth for scenario data — edit one file, the demo changes end-to-end.
 
-React, TypeScript, Vite, Mapbox GL, D3, Zustand, Framer Motion, Python, FastAPI, PostgreSQL/PostGIS, Redis, RQ, MinIO, Docker Compose, OSMnx, GeoPandas, PyTorch, Stable Baselines3, Anthropic Claude.
+## Quick start
 
-## AI Architecture
+### Full stack (Docker — recommended)
 
-UrbanMind AI is structured around a reinforcement-learning simulation loop. The agent observes a geospatial grid, existing roads, terrain suitability, city metrics, and scenario weights, then chooses the next zone or infrastructure placement. Phase 2 provides the AI-engine foundation for PPO-style optimization, constraint validation, road generation, demand forecasting, and population modeling.
+```bash
+git clone https://github.com/LeSingh1/urbanmind-vision.git
+cd urbanmind-vision
+cp .env.example .env
+# Set ANTHROPIC_API_KEY and MAPBOX_TOKEN in .env
+docker-compose up
+# → http://localhost
+```
 
-The backend streams each simulation frame through Redis and WebSockets. The frontend renders those frames as Mapbox layers and D3 analytics. Claude powers the narrative layer: hover explanations, annual summaries, decision history, report summaries, and recommendations.
+### Frontend only (no backend, uses demo data)
 
-## Features
+```bash
+cd urbanmind-vision/frontend
+npm install
+echo "VITE_MAPBOX_TOKEN=pk.your_token_here" > .env.local
+npm run dev
+# → http://localhost:5173
+```
 
-- Real-city planning for New York, Los Angeles, Tokyo, Lagos, London, Sao Paulo, Singapore, Dubai, and Mumbai
-- Year-by-year WebSocket simulation playback
-- Mapbox zones, roads, heatmaps, and 3D building extrusions
-- Scenario selector for balanced, max growth, climate resilient, equity focused, and historic plans
-- Six live D3 dashboard charts
-- AI decision tooltips and explanation drawer
-- Split-screen scenario comparison
-- Procedural sandbox city generator
-- ReportLab PDF export
-- Keyboard navigation, ARIA labels, and color-blind-friendly secondary cues
+### Backend only
 
-## Screenshots
+```bash
+cd urbanmind-vision/backend
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn main:app --reload --port 8000
+```
 
-- Landing and city gallery
-- Tokyo simulation map
-- Analytics dashboard
-- AI explanation tooltip
-- Split-screen comparison
-- Sandbox terrain generator
-- PDF report export
+## Environment variables
 
-## Hackathon Category
+| Variable | Required | Purpose |
+|---|---|---|
+| `VITE_MAPBOX_TOKEN` | yes | Frontend Mapbox tile rendering |
+| `ANTHROPIC_API_KEY` | yes | Claude narrative layer (hover, summaries, reports) |
+| `MAPBOX_TOKEN` | yes | Backend geospatial operations |
+| `DATABASE_URL` | yes | Postgres + PostGIS connection |
+| `REDIS_URL` | yes | Simulation frame queue |
+| `MINIO_ENDPOINT` | optional | Object storage for exported reports |
+| `SECRET_KEY` | yes | FastAPI session secret |
 
-Smart Traffic and Mobility, Smart Energy Management, Urban Healthcare, and Public Safety Infrastructure.
+## Tech stack
 
-## Team
+**Frontend** — React 18 · TypeScript · Vite · Zustand · Mapbox GL · MapLibre GL · D3 · Framer Motion · Three.js / react-three-fiber
 
-See `members.csv` for team roster details.
+**Backend** — FastAPI · Python 3.11 · PostgreSQL + PostGIS · Redis + RQ · Alembic · WebSockets · MinIO · ReportLab
+
+**AI / ML** — Anthropic Claude · Stable Baselines3 (PPO) · PyTorch · OSMnx · GeoPandas
+
+**Infra** — Docker Compose · Nginx
+
+## Project layout
+
+```
+urbanmind-vision/
+├── frontend/                  React app
+│   └── src/
+│       ├── components/        AI · Charts · Layout · Map · Simulation · UI
+│       ├── stores/            Zustand: simulationStore, cityStore, uiStore, scenarioStore
+│       └── data/              fremonDemo.ts (scenario truth), staticCities.ts
+├── backend/                   FastAPI app
+│   ├── main.py                /cities /simulation /ai /export /health
+│   ├── worker/                Redis + RQ workers, WebSocket streaming
+│   └── alembic/               Migrations
+├── ai_engine/                 RL agent, constraint validator, road generator, demand forecasting
+├── data/                      City profiles, zoning, terrain seeds
+├── nginx/                     Production reverse-proxy config
+└── docker-compose.yml
+```
+
+## Key files when extending
+
+- `frontend/src/data/fremonDemo.ts` — edit to change scenario data, gap counts, metric values, infrastructure
+- `frontend/src/components/AI/AIPanel.tsx` — AI copilot flow, analysis steps, recommendation rendering
+- `frontend/src/stores/simulationStore.ts` — state machine and demo logic
+- `backend/main.py` — FastAPI router wiring
+- `ai_engine/agent.py` — PPO agent definition + reward shaping
+
+## Hackathon category
+
+Smart Traffic & Mobility · Smart Energy Management · Urban Healthcare · Public Safety Infrastructure.
 
 ## License
 
-MIT
-
-## Demo Video Script
-
-0:00-0:30: Show Tokyo at Year 2074 and introduce the 50-year planning question.
-
-0:30-1:20: Open the gallery, select Lagos, and choose the Equity Focused scenario.
-
-1:20-2:30: Run playback at 10x. Pause at Year 20 and hover a hospital placement to show the AI explanation.
-
-2:30-3:15: Demonstrate a manual override and show how metrics respond.
-
-3:15-4:00: Open the dashboard and explain the population timeline, radar chart, and infrastructure scatter.
-
-4:00-4:30: Compare Equity Focused against Max Growth in split-screen mode.
-
-4:30-5:00: Generate a coastal sandbox city, start the simulation, and export the PDF report.
+MIT — see [LICENSE](./LICENSE).
